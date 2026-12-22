@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>通灵密卷计时</title>
+<style>body{margin:0;font-family:-apple-system;background:#111827;color:#fff;padding:16px}h1{font-size:22px;text-align:center}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:#1f2937;border-radius:16px;padding:14px;text-align:center}.name{font-size:18px;font-weight:700}.cd{font-size:34px;margin:8px 0;color:#fbbf24}.ready{color:#34d399}button{background:#f97316;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:16px}input{width:56px;font-size:16px;text-align:center;border-radius:8px;border:0;padding:6px}.bar{height:8px;background:#374151;border-radius:99px;overflow:hidden}.fill{height:100%;background:#f97316;width:0}small{color:#9ca3af}</style></head>
+<body><h1>通灵密卷计时</h1><p style="text-align:center"><small>点「释放」开始倒计时，好了一震一响。冷却秒数可改。</small></p><div class="grid" id="g"></div>
+<script>
+const defs=[["蛤蟆仙人",50],["猿魔",50],["蛞蝓",50],["忍犬",45],["乌鸦",45],["鲨鱼",45],["蓝蛇",45],["熊猫",45],["镰鼬",40],["山椒鱼",50]];
+let state=JSON.parse(localStorage.getItem("summon")||"{}");
+defs.forEach(([n,d],i)=>{if(!state[i])state[i]={cd:d,end:0}});
+const g=document.getElementById("g");
+defs.forEach(([n],i)=>{
+ const c=document.createElement("div");c.className="card";
+ c.innerHTML=`<div class="name">${n}</div><div class="cd" id="t${i}">就绪</div><div class="bar"><div class="fill" id="f${i}"></div></div><p>冷却 <input id="c${i}" type="number" value="${state[i].cd}"> 秒</p><button id="b${i}">释放</button> <button id="r${i}" style="background:#374151">重置</button>`;
+ g.appendChild(c);
+ c.querySelector("#b"+i).onclick=()=>{state[i].cd=+c.querySelector("#c"+i).value||45;state[i].end=Date.now()+state[i].cd*1000;save()};
+ c.querySelector("#r"+i).onclick=()=>{state[i].end=0;save()};
+});
+function save(){localStorage.setItem("summon",JSON.stringify(state))}
+let audio;function beep(){try{audio=audio||new(window.AudioContext||webkitAudioContext)();const o=audio.createOscillator(),g2=audio.createGain();o.connect(g2);g2.connect(audio.destination);o.frequency.value=880;g2.gain.value=.2;o.start();o.stop(audio.currentTime+.35)}catch(e){}}
+setInterval(()=>{defs.forEach((_,i)=>{const left=Math.max(0,(state[i].end-Date.now())/1000);const t=document.getElementById("t"+i),f=document.getElementById("f"+i);
+ if(left>0){t.textContent=left.toFixed(1);t.className="cd";f.style.width=(100-left/state[i].cd*100)+"%"}
+ else{if(t.textContent!=="就绪"&&state[i].end){beep();navigator.vibrate&&navigator.vibrate(200)}t.textContent="就绪";t.className="cd ready";f.style.width="100%"}
+})},100);
+</script></body></html>
